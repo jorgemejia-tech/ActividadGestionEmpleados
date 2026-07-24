@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -68,23 +69,46 @@ namespace GestionEmpleados.Clases
         }
 
 
-
+        [Key]
         public string Cedula { get => cedula; }
+
+        [MaxLength(100)]
         public string Nombres { get => nombres; }
+
+        [MaxLength(100)]
         public string Apellidos { get => apellidos; }
+
         public DateTime FechaNacimiento { get => fechaNacimiento; }
         public DateTime FechaIngreso { get => fechaIngreso; }
+
+        [MaxLength(50)]
         public string Sexo { get => sexo; }
+
+        [MaxLength(50)]
         public string Estado_civil { get => estado_civil; }
+
         public bool Tiene_seguro_medico { get => tiene_seguro_medico; }
+
+        [MaxLength(200)]
         public string Direccion { get => direccion; }
+
+        [MaxLength(100)]
         public string Departamento { get => departamento; }
+
+        [MaxLength(100)]
         public string Cargo { get => cargo; }
+
+        [MaxLength(100)]
         public string Nivel_educacion { get => nivel_educacion; }
+
         public decimal Salario_base { get => salario_base; }
         public int Anios_experiencia { get => anios_experiencia; }
         public int Horas_extras { get => horas_extras; }
+
+        [MaxLength(150)]
         public string Correo { get => correo; }
+
+        [MaxLength(20)]
         public string Telefono { get => telefono; }
     }
 }

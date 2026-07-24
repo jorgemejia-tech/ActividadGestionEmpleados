@@ -1,4 +1,5 @@
 using GestionEmpleados.Clases;
+using GestionEmpleados.Contexto;
 
 namespace GestionEmpleados
 {
@@ -9,6 +10,33 @@ namespace GestionEmpleados
         public FrmEmpleado()
         {
             InitializeComponent();
+
+            this.txtCedula.KeyPress += txtCedula_KeyPress;
+            this.txtSalarioBase.KeyPress += txtSalarioBase_KeyPress;
+        }
+
+        private void txtCedula_KeyPress(object? sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void txtSalarioBase_KeyPress(object? sender, KeyPressEventArgs e)
+        {
+            TextBox txt = (TextBox)sender!;
+
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true;
+                return;
+            }
+
+            if (e.KeyChar == '.' && txt.Text.Contains('.'))
+            {
+                e.Handled = true;
+            }
         }
 
         private void btnNuevo_Click(object sender, EventArgs e)
@@ -65,13 +93,16 @@ namespace GestionEmpleados
                         this.txtCorreo.Text,
                         this.txtTelefono.Text
                     );
-                    Database.empleados.Add(objEmpleado);
+                    var contexto = new Context();
+                    contexto.Empleados.Add(objEmpleado);
+                    contexto.SaveChanges();
                     MessageBox.Show($"Empleado {this.txtNombres.Text + " " + this.txtApellidos.Text} registrado correctamente", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     limpiar();
                 }
                 else if (Modo == "A")
                 {
-                    Empleado empleado_encontrado = Database.empleados.Find(x => x.Cedula == this.txtCedula.Text);
+                    var contexto = new Context();
+                    Empleado empleado_encontrado = contexto.Empleados.Find(this.txtCedula.Text);
                     empleado_encontrado.actualizar(
                         this.txtNombres.Text,
                         this.txtApellidos.Text,
@@ -90,7 +121,7 @@ namespace GestionEmpleados
                         this.txtCorreo.Text,
                         this.txtTelefono.Text
                     );
-
+                    contexto.SaveChanges();
                     MessageBox.Show($"Empleado {this.txtNombres.Text + " " + this.txtApellidos.Text} actualizado correctamente", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
@@ -103,6 +134,17 @@ namespace GestionEmpleados
                 MessageBox.Show("Debe ingresar la cédula del empleado", "ERROR", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 this.txtCedula.Focus();
                 return false;
+            }
+
+            if (Modo == "N")
+            {
+                var contextoValidacion = new Context();
+                if (contextoValidacion.Empleados.Find(txtCedula.Text) != null)
+                {
+                    MessageBox.Show($"Ya existe un empleado registrado con la cédula {txtCedula.Text}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    this.txtCedula.Focus();
+                    return false;
+                }
             }
 
             if (txtNombres.Text == "")
@@ -172,8 +214,9 @@ namespace GestionEmpleados
 
         private void btnConsultar_Click(object sender, EventArgs e)
         {
+            var contexto = new Context();
             String cedula_ingresada = this.txtCedula.Text;
-            Empleado empleado_encontrado = Database.empleados.Find(x => x.Cedula == cedula_ingresada);
+            Empleado empleado_encontrado = contexto.Empleados.Find(cedula_ingresada);
             if (empleado_encontrado == null)
             {
                 MessageBox.Show($"Empleado con cédula {cedula_ingresada} no encontrado", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -228,8 +271,10 @@ namespace GestionEmpleados
             {
                 if (MessageBox.Show($"¿Está seguro que desea eliminar al empleado {this.txtNombres.Text + " " + this.txtApellidos.Text}?", "Confirmación", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
-                    Empleado empleado_encontrado = Database.empleados.Find(x => x.Cedula == this.txtCedula.Text);
-                    Database.empleados.Remove(empleado_encontrado);
+                    Context contexto = new Context();
+                    Empleado empleado_encontrado = contexto.Empleados.Find(this.txtCedula.Text);
+                    contexto.Empleados.Remove(empleado_encontrado);
+                    contexto.SaveChanges();
                     MessageBox.Show($"Empleado {this.txtNombres.Text + " " + this.txtApellidos.Text} eliminado correctamente", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     limpiar();
                 }
